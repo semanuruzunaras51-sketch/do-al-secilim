@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Doğal seçilimi örnekler ve etkileşimli bir simülasyonla öğren.">
+  <title>Doğal Seçilim | Evrimin İşleyişi</title>
+  <style>
+    :root {
+      --bg: #f4f7f1; --ink: #1d2b24; --muted: #5d6b61;
+      --green: #276749; --green2: #dcecdf; --lime: #d8e8a8;
+      --card: #fff; --line: #dfe7dc; --accent: #e99b42;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; }
+    a { color: inherit; }
+    .wrap { width: min(1100px, calc(100% - 36px)); margin: auto; }
+    header { padding: 22px 0; background: rgba(244,247,241,.92); border-bottom: 1px solid var(--line); }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { font-weight: 850; letter-spacing: -.04em; font-size: 1.15rem; }
+    .brand span { color: var(--green); }
+    .navlinks { display:flex; gap:20px; flex-wrap:wrap; font-size:.92rem; color:var(--muted); }
+    .navlinks a { text-decoration:none; }
+    .navlinks a:hover { color:var(--green); }
+    .hero { padding: 76px 0 64px; display:grid; grid-template-columns: 1.1fr .9fr; gap:40px; align-items:center; }
+    .eyebrow { display:inline-block; background:var(--green2); color:var(--green); padding:6px 12px; border-radius:99px; font-size:.8rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; }
+    h1 { font-size:clamp(2.7rem, 6vw, 5.1rem); line-height:.99; letter-spacing:-.065em; margin:20px 0; }
+    h1 em { color:var(--green); font-style:normal; }
+    .lead { color:var(--muted); font-size:1.13rem; max-width:620px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; margin-top:18px; background:var(--green); color:white; padding:12px 19px; border-radius:12px; text-decoration:none; font-weight:750; border:0; cursor:pointer; font:inherit; }
+    .btn:hover { background:#1f553d; }
+    .art { min-height:330px; border-radius:28px; background:linear-gradient(145deg,#dcebcf,#a8c69b); display:grid; place-items:center; position:relative; overflow:hidden; }
+    .sun { position:absolute; width:105px; height:105px; border-radius:50%; background:#f3c66e; top:35px; right:45px; opacity:.9; }
+    .hill { position:absolute; bottom:-70px; width:120%; height:210px; border-radius:50% 50% 0 0; background:#739b70; transform:rotate(-8deg); }
+    .hill.two { bottom:-110px; background:#477b59; transform:rotate(9deg); }
+    .rabbit { position:relative; z-index:2; font-size:8rem; filter:drop-shadow(0 12px 8px #315a3b55); transform:translateY(18px); }
+    .art-note { position:absolute; z-index:3; left:20px; top:20px; background:#ffffffd9; padding:9px 13px; border-radius:12px; font-size:.82rem; font-weight:700; }
+    section { padding:58px 0; }
+    .section-head { max-width:690px; margin-bottom:26px; }
+    h2 { font-size:clamp(1.8rem,4vw,2.7rem); line-height:1.1; letter-spacing:-.045em; margin:12px 0; }
+    .sub { color:var(--muted); margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:23px; }
+    .icon { width:44px; height:44px; display:grid; place-items:center; border-radius:13px; background:var(--green2); font-size:1.35rem; }
+    .card h3 { margin:14px 0 6px; }
+    .card p { color:var(--muted); margin:0; font-size:.96rem; }
+    .example { background:#e8efe3; border-radius:24px; padding:28px; display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center; }
+    .example-visual { min-height:210px; border-radius:18px; background:linear-gradient(135deg,#d8c5a1,#a8b78b); display:grid; place-items:center; font-size:4rem; }
+    .example ul { padding-left:20px; color:var(--muted); }
+    .sim { background:#203b2d; color:#f5f8f2; border-radius:26px; padding:30px; }
+    .sim .sub { color:#c5d3c8; }
+    .sim-grid { display:grid; grid-template-columns:1fr 1fr; gap:25px; margin-top:24px; }
+    .field { background:#ffffff12; padding:18px; border:1px solid #ffffff25; border-radius:16px; }
+    label { display:flex; justify-content:space-between; gap:10px; font-weight:700; margin-bottom:10px; }
+    input[type=range] { width:100%; accent-color:#d5e7a6; }
+    .population { display:flex; flex-wrap:wrap; gap:7px; min-height:90px; align-content:flex-start; padding:15px; background:#ffffff0d; border-radius:14px; margin-top:14px; }
+    .moth { width:23px; height:18px; border-radius:60% 60% 45% 45%; display:inline-block; position:relative; }
+    .moth:before,.moth:after { content:""; position:absolute; top:2px; width:12px; height:14px; border-radius:80% 30%; background:inherit; border:1px solid #17291e55; }
+    .moth:before { left:-5px; transform:rotate(-25deg); }
+    .moth:after { right:-5px; transform:scaleX(-1) rotate(-25deg); }
+    .moth.light { background:#eee4c8; border:1px solid #887f68; }
+    .moth.dark { background:#27302b; border:1px solid #111; }
+    .stats { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+    .stat { flex:1; min-width:130px; background:#ffffff12; border-radius:14px; padding:13px; }
+    .stat strong { display:block; font-size:1.6rem; }
+    .stat span { color:#c5d3c8; font-size:.82rem; }
+    .sim-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .sim .btn { background:#d8e8a8; color:#203b2d; margin:0; }
+    .sim .btn.secondary { background:transparent; color:white; border:1px solid #ffffff55; }
+    .quiz { display:grid; grid-template-columns:1fr .8fr; gap:20px; }
+    .question { font-weight:750; font-size:1.12rem; }
+    .answers { display:grid; gap:9px; margin-top:15px; }
+    .answer { border:1px solid var(--line); background:white; text-align:left; padding:12px 14px; border-radius:12px; cursor:pointer; font:inherit; }
+    .answer:hover { border-color:var(--green); }
+    .answer.correct { background:#e1f2e4; border-color:#5b9a68; }
+    .answer.wrong { background:#fff0e9; border-color:#d58b69; }
+    #feedback { min-height:28px; color:var(--green); font-weight:700; margin-top:12px; }
+    .fact { background:var(--lime); border-radius:20px; padding:24px; }
+    footer { padding:28px 0; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+    @media(max-width:760px) {
+      .hero,.example,.sim-grid,.quiz { grid-template-columns:1fr; }
+      .grid { grid-template-columns:1fr; }
+      .hero { padding-top:48px; }
+      .art { min-height:250px; }
+      .navlinks { gap:10px; font-size:.82rem; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav aria-label="Ana menü">
+      <div class="brand">BİYO<span>LOJİ.</span></div>
+      <div class="navlinks">
+        <a href="#konu">Konu</a><a href="#ornek">Örnek</a><a href="#simulasyon">Simülasyon</a><a href="#test">Mini test</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow">Evrim • Adaptasyon • Biyoloji</span>
+      <h1>Doğa seçer.<br><em>Yaşam değişir.</em></h1>
+      <p class="lead">Doğal seçilim, çevreye kalıtsal özellikleri sayesinde daha iyi uyum sağlayan canlıların hayatta kalıp üreme ve bu özellikleri sonraki nesillere aktarma olasılığının artmasıdır.</p>
+      <a class="btn" href="#konu">Keşfetmeye başla ↓</a>
+    </div>
+    <div class="art" aria-label="Doğal ortamı temsil eden tepeler ve tavşan illüstrasyonu">
+      <div class="sun"></div><div class="art-note">Her özellik her ortamda avantaj değildir.</div>
+      <div class="hill"></div><div class="hill two"></div><div class="rabbit">🐇</div>
+    </div>
+  </div>
+
+  <section id="konu">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Temel bilgiler</span>
+        <h2>Doğal seçilim nasıl işler?</h2>
+        <p class="sub">Bir popülasyondaki bireyler birbirinin tamamen aynısı değildir. Kalıtsal farklılıklar ve çevre koşulları, nesiller boyunca popülasyonun özelliklerini değiştirebilir.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="icon">🧬</div><h3>1. Çeşitlilik</h3><p>Aynı türün bireyleri arasında renk, boyut veya dayanıklılık gibi kalıtsal farklılıklar bulunabilir.</p></article>
+        <article class="card"><div class="icon">🌦️</div><h3>2. Çevresel baskı</h3><p>Besin azlığı, iklim, hastalıklar ve avcılar hangi özelliklerin avantaj sağlayacağını etkiler.</p></article>
+        <article class="card"><div class="icon">🌱</div><h3>3. Üreme başarısı</h3><p>Avantaj sağlayan kalıtsal özelliklere sahip bireyler ortalama olarak daha fazla yavru bırakabilir. Bu özellikler nesillerde yaygınlaşabilir.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="ornek">
+    <div class="wrap">
+      <div class="example">
+        <div>
+          <span class="eyebrow">Doğadan bir örnek</span>
+          <h2>Huş güveleri</h2>
+          <p class="sub">Sanayi Devrimi döneminde bazı bölgelerde ağaç gövdelerinin koyulaşması, açık renkli güvelerin daha kolay fark edilmesine yol açtı. Koyu renkli güveler bu ortamlarda daha iyi kamufle olabildi ve daha fazla üreme fırsatı bulabildi.</p>
+          <ul>
+            <li>Güvelerin renkleri arasında kalıtsal çeşitlilik vardı.</li>
+            <li>Çevre, kamuflaj avantajını değiştirdi.</li>
+            <li>Renk varyantlarının sıklığı nesiller içinde değişti.</li>
+          </ul>
+        </div>
+        <div class="example-visual" aria-label="Ağaç ve güve çizimi">🌳 🦋</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulasyon">
+    <div class="wrap">
+      <div class="sim">
+        <span class="eyebrow">Etkileşimli öğrenme</span>
+        <h2>Güve popülasyonunu dene</h2>
+        <p class="sub">Ağaç gövdelerinin rengini değiştir ve birkaç nesil sonra hangi güve renginin daha yaygın olduğunu gözlemle. Bu, doğal seçilimin basitleştirilmiş bir modelidir.</p>
+        <div class="sim-grid">
+          <div>
+            <div class="field">
+              <label for="bark">Ağaç gövdesi <span id="barkLabel">Açık</span></label>
+              <input id="bark" type="range" min="0" max="1" step="1" value="0">
+              <div class="sub" style="font-size:.85rem">Sola: açık gövde · Sağa: koyu gövde</div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label for="predation">Avcı baskısı <span id="predLabel">Orta</span></label>
+              <input id="predation" type="range" min="1" max="3" value="2">
+            </div>
+            <div class="sim-actions">
+              <button class="btn" id="next">Bir nesil ilerle</button>
+              <button class="btn secondary" id="reset">Sıfırla</button>
+            </div>
+          </div>
+          <div>
+            <div class="population" id="population" aria-label="Güve popülasyonu"></div>
+            <div class="stats">
+              <div class="stat"><strong id="lightCount">20</strong><span>Açık renkli güve</span></div>
+              <div class="stat"><strong id="darkCount">20</strong><span>Koyu renkli güve</span></div>
+              <div class="stat"><strong id="generation">0</strong><span>Nesil</span></div>
+            </div>
+          </div>
+        </div>
+        <p id="simMessage" class="sub" aria-live="polite" style="margin-top:18px">Başlangıçta iki renk de eşit sayıda. Bir nesil ilerleyerek değişimi izle.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="test">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Kendini dene</span>
+        <h2>Mini bilgi testi</h2>
+        <p class="sub">Doğal seçilimle ilgili öğrendiklerini kontrol et.</p>
+      </div>
+      <div class="quiz">
+        <div class="card">
+          <div class="question">Doğal seçilimle ilgili aşağıdaki ifadelerden hangisi doğrudur?</div>
+          <div class="answers">
+            <button class="answer" data-correct="false">Canlılar ihtiyaç duydukları özellikleri bilinçli olarak kazanır.</button>
+            <button class="answer" data-correct="true">Kalıtsal avantaj sağlayan özellikler, uygun koşullarda nesiller içinde yaygınlaşabilir.</button>
+            <button class="answer" data-correct="false">Doğal seçilim her bireyin hayatta kalmasını sağlar.</button>
+          </div>
+          <div id="feedback" aria-live="polite"></div>
+        </div>
+        <aside class="fact">
+          <h3>Unutma!</h3>
+          <p>Doğal seçilim bireylerin ihtiyaçlarına göre özellik üretmez. Var olan kalıtsal çeşitlilik üzerinde işler. Seçilim sonucunda popülasyonların özelliklerinin sıklığı zamanla değişebilir.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Eğitim amaçlı hazırlanmıştır. <span>Doğal seçilim • Biyoloji</span></div>
+</footer>
+
+<script>
+  let light = 20, dark = 20, generation = 0;
+  const population = document.getElementById('population');
+  const bark = document.getElementById('bark');
+  const predation = document.getElementById('predation');
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+  function render() {
+    document.getElementById('lightCount').textContent = light;
+    document.getElementById('darkCount').textContent = dark;
+    document.getElementById('generation').textContent = generation;
+    population.innerHTML = '';
+    for (let i = 0; i < light; i++) {
+      const moth = document.createElement('span'); moth.className = 'moth light'; moth.title = 'Açık renkli güve'; population.appendChild(moth);
+    }
+    for (let i = 0; i < dark; i++) {
+      const moth = document.createElement('span'); moth.className = 'moth dark'; moth.title = 'Koyu renkli güve'; population.appendChild(moth);
+    }
+  }
+  function updateLabels() {
+    document.getElementById('barkLabel').textContent = bark.value === '0' ? 'Açık' : 'Koyu';
+    document.getElementById('predLabel').textContent = ['Düşük','Orta','Yüksek'][Number(predation.value)-1];
+  }
+  bark.addEventListener('input', updateLabels);
+  predation.addEventListener('input', updateLabels);
+  document.getElementById('next').addEventListener('click', () => {
+    if (light + dark === 0) return;
+    const darkTrees = bark.value === '1';
+    const pressure = Number(predation.value);
+    const advantage = darkTrees ? 'dark' : 'light';
+    const favored = advantage === 'dark' ? dark : light;
+    const unfavored = advantage === 'dark' ? light : dark;
+    const lossRate = [0.10, 0.22, 0.34][pressure-1];
+    const lost = Math.round(unfavored * lossRate);
+    const growth = Math.round(favored * 0.12);
+    if (advantage === 'dark') { light = clamp(light - lost, 0, 80); dark = clamp(dark + growth, 0, 80); }
+    else { dark = clamp(dark - lost, 0, 80); light = clamp(light + growth, 0, 80); }
+    generation++;
+    render();
+    const favoredName = darkTrees ? 'Koyu' : 'Açık';
+    document.getElementById('simMessage').textContent = `${generation}. nesil: ${favoredName.toLowerCase()} renkli güveler bu gövde renginde daha iyi kamufle oluyor. Modelde avcı baskısı arttıkça diğer rengin sayısı daha hızlı azalıyor.`;
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    light = 20; dark = 20; generation = 0; render();
+    document.getElementById('simMessage').textContent = 'Başlangıçta iki renk de eşit sayıda. Bir nesil ilerleyerek değişimi izle.';
+  });
+  document.querySelectorAll('.answer').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.answer').forEach(b => b.classList.remove('correct','wrong'));
+      const correct = button.dataset.correct === 'true';
+      button.classList.add(correct ? 'correct' : 'wrong');
+      document.getElementById('feedback').textContent = correct
+        ? 'Doğru! Kalıtsal özellikler, çevre koşullarına bağlı olarak popülasyonda yaygınlaşabilir.'
+        : 'Tekrar düşün: Doğal seçilim bilinçli bir süreç değildir; kalıtsal farklılıklar üzerinde işler.';
+    });
+  });
+  updateLabels(); render();
+</script>
+</body>
+</html>
